@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Third Place — find a place, find your people</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --bg-card: #fbf9f4;
+    --ink: #2b2622;
+    --ink-soft: #6b6258;
+    --line: #e3ddd0;
+    --accent: #c4603d;       /* terracotta */
+    --accent-soft: #e9c9b8;
+    --accent-ink: #8f3f23;
+    --sage: #7d8a6a;
+    --gold: #c9a24a;
+    --shadow: 0 1px 2px rgba(43,38,34,.05), 0 8px 24px rgba(43,38,34,.06);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-ink); }
+  ::selection { background: var(--accent-soft); }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 22px; }
+
+  /* ── Header ───────────────────────────────────────── */
+  header.site {
+    border-bottom: 1px solid var(--line);
+    background: rgba(244,241,234,.85);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 50;
+  }
+  header.site .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 14px; padding-bottom: 14px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 9px; }
+  .brand .mark { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+  .brand .mark em { color: var(--accent); font-style: italic; }
+  .brand .tag { font-size: 12px; color: var(--ink-soft); letter-spacing: .3px; }
+  nav.site a {
+    text-decoration: none; color: var(--ink-soft); font-size: 14px;
+    margin-left: 18px; border-bottom: 1px solid transparent; padding-bottom: 2px;
+  }
+  nav.site a:hover { color: var(--ink); border-color: var(--accent); }
+  @media (max-width: 640px) { nav.site { display: none; } }
+
+  /* ── Hero ─────────────────────────────────────────── */
+  .hero { padding: 64px 0 40px; }
+  .hero .eyebrow {
+    font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 600; line-height: 1.08;
+    font-size: clamp(38px, 7vw, 68px); letter-spacing: -.5px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p.lead {
+    margin-top: 22px; max-width: 640px; font-size: 19px; color: var(--ink-soft);
+  }
+  .hero .cta-row { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  /* ── Buttons ──────────────────────────────────────── */
+  .btn {
+    font: inherit; font-size: 15px; cursor: pointer; border: none;
+    padding: 12px 22px; border-radius: 999px; transition: transform .12s ease, background .15s ease, box-shadow .15s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+  .btn-primary:hover { background: var(--accent-ink); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* ── Section frame ────────────────────────────────── */
+  section.block { padding: 50px 0; border-top: 1px solid var(--line); }
+  .sec-head { margin-bottom: 26px; }
+  .sec-head .kicker {
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sage); font-weight: 700;
+  }
+  .sec-head h2 {
+    font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 4vw, 36px);
+    margin-top: 8px; letter-spacing: -.3px;
+  }
+  .sec-head p { color: var(--ink-soft); margin-top: 8px; max-width: 620px; }
+
+  /* ── "What is" strip ──────────────────────────────── */
+  .triad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
+           border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .triad .cell { background: var(--bg-card); padding: 22px; }
+  .triad .cell .n { font-family: var(--serif); font-size: 30px; color: var(--accent); font-style: italic; }
+  .triad .cell h3 { font-size: 16px; margin: 6px 0 4px; }
+  .triad .cell p { font-size: 14px; color: var(--ink-soft); }
+  @media (max-width: 640px) { .triad { grid-template-columns: 1fr; } }
+
+  /* ── Concierge ────────────────────────────────────── */
+  .concierge {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 26px; box-shadow: var(--shadow);
+  }
+  .concierge label { font-size: 13px; font-weight: 600; color: var(--ink-soft); display: block; margin-bottom: 8px; }
+  textarea, input[type=text], input[type=password], select {
+    width: 100%; font: inherit; font-size: 15px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; resize: vertical;
+  }
+  textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .chip {
+    font-size: 13px; padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink-soft); user-select: none;
+    transition: all .12s;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .concierge .actions { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .key-row { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .key-row .keyline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .key-row .keyline input { flex: 1; min-width: 220px; }
+  .muted { font-size: 12.5px; color: var(--ink-soft); }
+  .muted a { color: var(--accent-ink); }
+
+  .answer {
+    margin-top: 22px; border-left: 3px solid var(--accent); padding: 4px 0 4px 18px;
+    display: none;
+  }
+  .answer.show { display: block; animation: rise .4s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .answer h4 { font-family: var(--serif); font-size: 15px; color: var(--accent-ink); letter-spacing: 1px;
+               text-transform: uppercase; margin-bottom: 10px; }
+  .answer .body { font-size: 15.5px; }
+  .answer .body p { margin: 0 0 12px; }
+  .answer .body strong { color: var(--ink); }
+  .answer .body ul { margin: 0 0 12px 20px; }
+  .answer .body li { margin-bottom: 6px; }
+  .answer .body h3 { font-family: var(--serif); font-size: 19px; margin: 16px 0 8px; color: var(--ink); }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid var(--accent-soft); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin .7s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .errbox { display:none; margin-top:16px; background:#fbeee9; border:1px solid var(--accent-soft);
+            color:var(--accent-ink); padding:12px 14px; border-radius:10px; font-size:14px; }
+  .errbox.show { display:block; }
+
+  /* ── Directory ────────────────────────────────────── */
+  .filterbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; align-items: center; }
+  .filterbar .lbl { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-right: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .place {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; transition: transform .14s ease, box-shadow .14s ease; position: relative; overflow: hidden;
+  }
+  .place:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .place .ic { font-size: 30px; line-height: 1; }
+  .place h3 { font-family: var(--serif); font-size: 20px; margin: 12px 0 6px; }
+  .place p { font-size: 14px; color: var(--ink-soft); }
+  .place .tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .place .t {
+    font-size: 11px; letter-spacing: .3px; text-transform: uppercase; font-weight: 600;
+    padding: 3px 8px; border-radius: 6px; background: #efe9dd; color: var(--ink-soft);
+  }
+  .place.hidden { display: none; }
+  .empty-note { color: var(--ink-soft); font-style: italic; padding: 10px 2px; }
+
+  /* ── My spots ─────────────────────────────────────── */
+  .spot-form { display: grid; grid-template-columns: 1.2fr 1fr 1.6fr auto; gap: 10px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .spot-form { grid-template-columns: 1fr; } }
+  .spots-list { display: flex; flex-direction: column; gap: 10px; }
+  .spot {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .spot .star { font-size: 20px; cursor: pointer; user-select: none; opacity: .35; transition: opacity .12s, transform .12s; }
+  .spot .star.on { opacity: 1; transform: scale(1.1); }
+  .spot .meta { flex: 1; min-width: 0; }
+  .spot .meta .nm { font-weight: 600; }
+  .spot .meta .nm .badge { font-size: 11px; background: var(--accent-soft); color: var(--accent-ink);
+                           padding: 2px 7px; border-radius: 6px; margin-left: 8px; font-weight: 600; }
+  .spot .meta .nt { font-size: 13.5px; color: var(--ink-soft); }
+  .spot .del { background: none; border: none; cursor: pointer; color: var(--ink-soft); font-size: 18px; padding: 4px; }
+  .spot .del:hover { color: var(--accent); }
+
+  /* ── Toolkit ──────────────────────────────────────── */
+  .toolkit { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 700px) { .toolkit { grid-template-columns: 1fr; } }
+  .tk-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .tk-card h3 { font-family: var(--serif); font-size: 21px; margin-bottom: 6px; }
+  .tk-card .out {
+    margin-top: 16px; font-size: 17px; min-height: 56px; color: var(--ink);
+    background: #fff; border: 1px dashed var(--accent-soft); border-radius: 10px; padding: 16px;
+    display: flex; align-items: center;
+  }
+  .tk-card .out em { color: var(--ink-soft); font-size: 14px; }
+
+  /* ── Pledge ───────────────────────────────────────── */
+  .pledge { text-align: center; background: var(--bg-card); border: 1px solid var(--line);
+            border-radius: 18px; padding: 40px 28px; }
+  .pledge p { font-family: var(--serif); font-size: clamp(20px, 3.4vw, 28px); line-height: 1.4;
+              max-width: 640px; margin: 0 auto 22px; font-style: italic; }
+  .pledge .who { font-size: 14px; color: var(--ink-soft); margin-top: 14px; }
+
+  footer.site { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--ink-soft); font-size: 13.5px; }
+  footer.site .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">Third&nbsp;<em>Place</em></span>
+      <span class="tag">find a place · find your people</span>
+    </div>
+    <nav class="site">
+      <a href="#concierge">Concierge</a>
+      <a href="#directory">Explore</a>
+      <a href="#spots">My&nbsp;spots</a>
+      <a href="#toolkit">Toolkit</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Hero ─────────────────────────────────────────── -->
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Not home. Not work. Yours.</div>
+    <h1>The places where<br>strangers become <em>regulars</em>.</h1>
+    <p class="lead">
+      A <strong>third place</strong> is the cafe, library, park, or corner where life happens between
+      home and work — where you're known by name and conversation finds you. Let's help you find yours,
+      and turn showing up into actually connecting.
+    </p>
+    <div class="cta-row">
+      <a href="#concierge" class="btn btn-primary">Find my third place →</a>
+      <a href="#directory" class="btn btn-ghost">Browse the kinds of places</a>
+    </div>
+  </section>
+</div>
+
+<!-- ── What is a third place ────────────────────────── -->
+<div class="wrap">
+  <section class="block" id="about">
+    <div class="sec-head">
+      <div class="kicker">The idea</div>
+      <h2>Three places make a life</h2>
+      <p>Sociologist Ray Oldenburg gave the idea a name. The third place is the anchor of community life — and the antidote to feeling alone in a crowd.</p>
+    </div>
+    <div class="triad">
+      <div class="cell"><div class="n">1st</div><h3>Home</h3><p>Where you rest and belong to a household.</p></div>
+      <div class="cell"><div class="n">2nd</div><h3>Work</h3><p>Where you produce and are defined by a role.</p></div>
+      <div class="cell"><div class="n">3rd</div><h3>The third place</h3><p>Neutral, welcoming ground where you're simply a person among people — and connection is the whole point.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ── AI Concierge ─────────────────────────────────── -->
+<div class="wrap">
+  <section class="block" id="concierge">
+    <div class="sec-head">
+      <div class="kicker">Your concierge · powered by Claude Fable 5</div>
+      <h2>Tell us your mood. We'll find the room.</h2>
+      <p>Describe where you are in life right now — new in town, craving quiet company, wanting to make friends, rebuilding a routine. You'll get third-place ideas tailored to you, plus a gentle first step toward connection.</p>
+    </div>
+
+    <div class="concierge">
+      <label for="ask">What are you looking for?</label>
+      <textarea id="ask" rows="3" placeholder="e.g. I just moved to a new city for work, I'm an introvert, and I'd love a low-pressure place to become a regular and slowly meet people."></textarea>
+
+      <div class="chips" id="vibechips" aria-label="optional vibe filters">
+        <span class="chip" data-v="quiet & calm">quiet &amp; calm</span>
+        <span class="chip" data-v="lively & social">lively &amp; social</span>
+        <span class="chip" data-v="free or cheap">free or cheap</span>
+        <span class="chip" data-v="creative">creative</span>
+        <span class="chip" data-v="active / outdoors">active / outdoors</span>
+        <span class="chip" data-v="good for introverts">good for introverts</span>
+        <span class="chip" data-v="weekly rhythm">weekly rhythm</span>
+        <span class="chip" data-v="bring my kid">bring my kid</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="askBtn">Suggest my third places</button>
+        <span class="muted" id="status"></span>
+      </div>
+
+      <div class="errbox" id="err"></div>
+
+      <div class="answer" id="answer">
+        <h4>For you</h4>
+        <div class="body" id="answerBody"></div>
+      </div>
+
+      <div class="key-row">
+        <label for="apikey">Anthropic API key <span class="muted">(needed for live suggestions)</span></label>
+        <div class="keyline">
+          <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+          <button class="btn btn-ghost" id="saveKey">Save key</button>
+        </div>
+        <p class="muted" style="margin-top:10px">
+          Your key is stored only in this browser (localStorage) and sent directly to Anthropic's API from your device —
+          it never touches any server of ours. Get one at
+          <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.
+          No key? You'll still get a thoughtful starter suggestion offline.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── Directory ────────────────────────────────────── -->
+<div class="wrap">
+  <section class="block" id="directory">
+    <div class="sec-head">
+      <div class="kicker">Explore</div>
+      <h2>Kinds of third places</h2>
+      <p>Filter by what you're after. Every one of these exists somewhere near you — the trick is choosing one and going back.</p>
+    </div>
+    <div class="filterbar" id="filterbar">
+      <span class="lbl">Filter:</span>
+      <span class="chip on" data-f="all">all</span>
+      <span class="chip" data-f="solo">solo-friendly</span>
+      <span class="chip" data-f="social">social</span>
+      <span class="chip" data-f="free">free / low-cost</span>
+      <span class="chip" data-f="quiet">quiet</span>
+      <span class="chip" data-f="lively">lively</span>
+      <span class="chip" data-f="creative">creative</span>
+      <span class="chip" data-f="active">active</span>
+      <span class="chip" data-f="recurring">recurring</span>
+    </div>
+    <div class="grid" id="placeGrid"></div>
+  </section>
+</div>
+
+<!-- ── My spots ─────────────────────────────────────── -->
+<div class="wrap">
+  <section class="block" id="spots">
+    <div class="sec-head">
+      <div class="kicker">Your shortlist</div>
+      <h2>Spots near you</h2>
+      <p>Jot down real places you want to try or already love. Star the ones you've made a habit. Saved in this browser.</p>
+    </div>
+    <div class="spot-form">
+      <input type="text" id="spotName" placeholder="Place name (e.g. Rosehill Café)">
+      <select id="spotType">
+        <option value="">Type…</option>
+        <option>Café</option><option>Library</option><option>Park / green space</option>
+        <option>Bookstore</option><option>Community center</option><option>Gym / studio</option>
+        <option>Place of worship</option><option>Maker / hacker space</option><option>Bar / pub</option>
+        <option>Garden / allotment</option><option>Plaza / market</option><option>Other</option>
+      </select>
+      <input type="text" id="spotNote" placeholder="Note — best time, who you've met, why you like it">
+      <button class="btn btn-primary" id="addSpot">Add</button>
+    </div>
+    <div class="spots-list" id="spotsList"></div>
+  </section>
+</div>
+
+<!-- ── Connection toolkit ───────────────────────────── -->
+<div class="wrap">
+  <section class="block" id="toolkit">
+    <div class="sec-head">
+      <div class="kicker">The hard part, made easy</div>
+      <h2>Connection toolkit</h2>
+      <p>Showing up is half of it. Here's a nudge for the other half — talking to a human.</p>
+    </div>
+    <div class="toolkit">
+      <div class="tk-card">
+        <h3>Conversation starter</h3>
+        <p class="muted">Low-stakes openers that don't feel like a pickup line.</p>
+        <div class="out" id="starterOut"><em>Tap below for an opener…</em></div>
+        <button class="btn btn-ghost" id="starterBtn" style="margin-top:14px">Give me a line →</button>
+      </div>
+      <div class="tk-card">
+        <h3>This week's micro-challenge</h3>
+        <p class="muted">One small, doable act of showing up.</p>
+        <div class="out" id="challengeOut"><em>Tap below for a challenge…</em></div>
+        <button class="btn btn-ghost" id="challengeBtn" style="margin-top:14px">Challenge me →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── Pledge ───────────────────────────────────────── -->
+<div class="wrap">
+  <section class="block">
+    <div class="pledge">
+      <p>"I will go back to the same place enough times that the people there start to know me."</p>
+      <div class="who">— the only rule of finding your third place</div>
+    </div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Third Place — built to fight loneliness, one regular at a time.</span>
+    <span>AI suggestions by Claude&nbsp;Fable&nbsp;5 · your data stays in your browser</span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ───────────────────────── Directory data ───────────────────────── */
+const PLACES = [
+  { ic:"☕", name:"The neighborhood café", desc:"A counter, a regular order, a barista who nods. The classic third place.", tags:["solo","social","quiet","recurring"] },
+  { ic:"📚", name:"Public library", desc:"Free, warm, no one expects you to buy anything. Reading rooms and events.", tags:["solo","free","quiet","recurring"] },
+  { ic:"🌳", name:"A park or green", desc:"Benches, dog walkers, pickup games. Connection in the open air.", tags:["free","active","social"] },
+  { ic:"📖", name:"Independent bookstore", desc:"Browse slowly, join a reading night, talk to staff who actually read.", tags:["solo","quiet","creative","recurring"] },
+  { ic:"🏛️", name:"Community center", desc:"Classes, clubs, town meetings — the civic living room.", tags:["free","social","recurring"] },
+  { ic:"🧗", name:"Gym, studio or pool", desc:"Same class, same faces, shared effort. Bonds form over reps.", tags:["active","social","recurring"] },
+  { ic:"🕊️", name:"Place of worship", desc:"For many, the original third place — ritual, belonging, a standing invitation.", tags:["free","social","recurring","quiet"] },
+  { ic:"🔧", name:"Maker / hacker space", desc:"Tools you share and projects you swap. Creativity loves company.", tags:["creative","social","recurring"] },
+  { ic:"🍺", name:"The local pub or bar", desc:"The 'good, third place' of legend — where you're a name, not a tab.", tags:["social","lively","recurring"] },
+  { ic:"🌱", name:"Community garden", desc:"Dirt under the nails, vegetables to trade, neighbors by the bed.", tags:["free","active","creative","recurring"] },
+  { ic:"🛒", name:"Market or plaza", desc:"Saturday stalls, the same fruit seller, the rhythm of a public square.", tags:["free","lively","social","recurring"] },
+  { ic:"🎲", name:"Game café or club", desc:"Board games, trivia nights, chess in the corner — built-in conversation.", tags:["social","lively","creative","recurring"] },
+  { ic:"🎻", name:"Choir, band or jam", desc:"Show up weekly, make something together, no small talk required.", tags:["creative","social","recurring"] },
+  { ic:"🐕", name:"Dog park / run club", desc:"Your pet or your pace introduces you. Easiest connection there is.", tags:["active","social","free","recurring"] },
+  { ic:"☕", name:"Volunteer kitchen / pantry", desc:"Purpose plus people. Showing up for others is showing up for yourself.", tags:["free","social","recurring"] },
+  { ic:"🎨", name:"Open studio / craft night", desc:"Pottery, life drawing, knitting circles — hands busy, guards down.", tags:["creative","social","recurring"] },
+];
+
+const placeGrid = document.getElementById("placeGrid");
+function renderPlaces() {
+  placeGrid.innerHTML = PLACES.map((p, i) => `
+    <div class="place" data-tags="${p.tags.join(" ")}">
+      <div class="ic">${p.ic}</div>
+      <h3>${p.name}</h3>
+      <p>${p.desc}</p>
+      <div class="tags">${p.tags.map(t => `<span class="t">${labelFor(t)}</span>`).join("")}</div>
+    </div>`).join("");
+}
+function labelFor(t){
+  return ({solo:"solo-friendly",social:"social",free:"free / cheap",quiet:"quiet",
+           lively:"lively",creative:"creative",active:"active",recurring:"recurring"})[t] || t;
+}
+renderPlaces();
+
+/* Filter chips */
+const filterbar = document.getElementById("filterbar");
+filterbar.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  filterbar.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+  chip.classList.add("on");
+  const f = chip.dataset.f;
+  document.querySelectorAll(".place").forEach(card => {
+    const show = f === "all" || card.dataset.tags.split(" ").includes(f);
+    card.classList.toggle("hidden", !show);
+  });
+});
+
+/* ───────────────────────── Vibe chips ───────────────────────── */
+document.getElementById("vibechips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip) chip.classList.toggle("on");
+});
+function selectedVibes() {
+  return [...document.querySelectorAll("#vibechips .chip.on")].map(c => c.dataset.v);
+}
+
+/* ───────────────────────── API key handling ───────────────────────── */
+const KEY_STORE = "tp_anthropic_key";
+const apikeyInput = document.getElementById("apikey");
+apikeyInput.value = localStorage.getItem(KEY_STORE) || "";
+document.getElementById("saveKey").addEventListener("click", () => {
+  const v = apikeyInput.value.trim();
+  if (v) { localStorage.setItem(KEY_STORE, v); setStatus("Key saved in this browser."); }
+  else   { localStorage.removeItem(KEY_STORE); setStatus("Key cleared."); }
+});
+
+const statusEl = document.getElementById("status");
+function setStatus(t, spinning) {
+  statusEl.innerHTML = spinning ? `<span class="spinner"></span> ${t}` : t;
+}
+
+/* ───────────────────────── Concierge → Fable 5 ───────────────────────── */
+const SYSTEM_PROMPT = `You are a warm, grounded "third place" concierge. A third place (Ray Oldenburg's idea) is informal public ground between home and work — cafés, libraries, parks, clubs, places of worship, gyms, community gardens — where people gather, become regulars, and build belonging.
+
+The person will describe their situation and mood. Respond with:
+1. A short, genuine reflection of what they're after (1-2 sentences, no flattery).
+2. **Three** concrete kinds of third places suited to them. For each: a bold name, one line on why it fits them, and one specific tip for making it a habit or meeting people there.
+3. One small, doable first step they could take this week.
+
+Be concrete and human, never preachy or salesy. Don't invent specific business names or addresses — you don't know their location. Keep it under ~280 words. Use simple Markdown: ## headings, **bold**, and - bullets.`;
+
+const askBtn = document.getElementById("askBtn");
+const answerEl = document.getElementById("answer");
+const answerBody = document.getElementById("answerBody");
+const errBox = document.getElementById("err");
+
+askBtn.addEventListener("click", runConcierge);
+
+async function runConcierge() {
+  const ask = document.getElementById("ask").value.trim();
+  if (!ask) { showError("Tell us a little about what you're looking for first."); return; }
+  hideError();
+
+  const vibes = selectedVibes();
+  const userMsg = ask + (vibes.length ? `\n\nVibe preferences: ${vibes.join(", ")}.` : "");
+  const key = (localStorage.getItem(KEY_STORE) || apikeyInput.value).trim();
+
+  if (!key) {
+    // Offline fallback — still helpful.
+    answerBody.innerHTML = mdToHtml(offlineSuggestion(ask, vibes));
+    answerEl.classList.add("show");
+    setStatus("Showing a starter suggestion — add an API key for personalized picks.");
+    return;
+  }
+
+  askBtn.disabled = true;
+  setStatus("Asking Claude Fable 5…", true);
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-fable-5",
+        max_tokens: 1024,
+        thinking: { type: "adaptive" },
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: userMsg }]
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = (data && data.error && data.error.message) || `Request failed (${res.status}).`;
+      throw new Error(msg);
+    }
+    const text = (data.content || [])
+      .filter(b => b.type === "text")
+      .map(b => b.text)
+      .join("\n")
+      .trim();
+
+    answerBody.innerHTML = mdToHtml(text || "No suggestion came back — try rephrasing your request.");
+    answerEl.classList.add("show");
+    setStatus("");
+  } catch (err) {
+    showError("Couldn't reach Claude: " + err.message + "  — check your key, or use the offline starter by removing the key.");
+    setStatus("");
+  } finally {
+    askBtn.disabled = false;
+  }
+}
+
+/* Offline starter (no key) — deterministic but tailored to chosen vibes */
+function offlineSuggestion(ask, vibes) {
+  const has = v => vibes.includes(v);
+  const picks = [];
+  if (has("quiet & calm") || has("good for introverts"))
+    picks.push(["A public library reading room", "Low pressure, free, and no one expects you to talk — the gentlest place to become a regular.", "Go the same weekday afternoon two weeks running; nod to whoever's at the desk."]);
+  if (has("creative"))
+    picks.push(["An open studio or craft night", "Hands stay busy, so conversation comes naturally and silence never feels awkward.", "Pick one with a weekly session and commit to three in a row before judging it."]);
+  if (has("active / outdoors"))
+    picks.push(["A run club or dog park", "Shared movement does the introducing for you — no opening line required.", "Show up 10 minutes early and ask one person how long they've been coming."]);
+  if (has("lively & social"))
+    picks.push(["A game café or trivia night", "Built-in reasons to talk to strangers, with rules to hide behind.", "Go alone once — being solo makes a team more likely to adopt you."]);
+  if (has("free or cheap"))
+    picks.push(["A community center class", "Town halls, free workshops, and clubs — the civic living room costs nothing.", "Sign up for a 4-week course so you see the same faces repeatedly."]);
+  if (has("bring my kid"))
+    picks.push(["A library storytime or park playground", "Other caregivers are right there, on the same schedule, just as keen to talk.", "Become a same-time regular; familiarity turns into hellos fast."]);
+  if (has("weekly rhythm"))
+    picks.push(["A choir, band, or volunteer shift", "A standing weekly commitment is the fastest path from stranger to regular.", "Choose one thing and protect that hour like an appointment."]);
+  while (picks.length < 3) {
+    const defaults = [
+      ["The neighborhood café", "The classic third place: a counter, a usual order, a face that learns yours.", "Order the same thing, sit in, and go back until the barista recognizes you."],
+      ["Public library", "Free, warm, welcoming, and full of events you can join at your own pace.", "Check the events board and pick one low-stakes thing this month."],
+      ["A park bench habit", "Same bench, same time — presence alone slowly builds nodding acquaintances.", "Bring a book, not headphones; stay open to a passing hello."]
+    ];
+    const d = defaults[picks.length];
+    if (!picks.some(p => p[0] === d[0])) picks.push(d); else break;
+  }
+  const body = picks.slice(0,3).map(p => `- **${p[0]}** — ${p[1]} *Tip:* ${p[2]}`).join("\n");
+  return `## A starter for you\nHere are a few directions worth trying. Add your Anthropic API key above for picks tailored to your exact situation.\n\n${body}\n\n## This week\nChoose **one** of the above and go **twice**. Becoming a regular beats finding the perfect place.`;
+}
+
+function showError(m){ errBox.textContent = m; errBox.classList.add("show"); }
+function hideError(){ errBox.classList.remove("show"); }
+
+/* Tiny, safe Markdown renderer (escape first, then format) */
+function mdToHtml(md) {
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const lines = esc(md).split("\n");
+  let html = "", inList = false;
+  const inline = s => s
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+  for (let raw of lines) {
+    const line = raw.trim();
+    if (/^##+\s/.test(line)) {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += `<h3>${inline(line.replace(/^##+\s/, ""))}</h3>`;
+    } else if (/^[-*]\s/.test(line)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${inline(line.replace(/^[-*]\s/, ""))}</li>`;
+    } else if (line === "") {
+      if (inList) { html += "</ul>"; inList = false; }
+    } else {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += `<p>${inline(line)}</p>`;
+    }
+  }
+  if (inList) html += "</ul>";
+  return html;
+}
+
+/* ───────────────────────── My spots (localStorage) ───────────────────────── */
+const SPOTS_STORE = "tp_spots";
+const spotsList = document.getElementById("spotsList");
+let spots = loadSpots();
+
+function loadSpots() {
+  try { return JSON.parse(localStorage.getItem(SPOTS_STORE)) || []; }
+  catch { return []; }
+}
+function saveSpots() { localStorage.setItem(SPOTS_STORE, JSON.stringify(spots)); }
+
+function renderSpots() {
+  if (!spots.length) {
+    spotsList.innerHTML = `<div class="empty-note">No spots yet. Add a café, park, or club you want to make yours.</div>`;
+    return;
+  }
+  spotsList.innerHTML = spots.map((s, i) => `
+    <div class="spot">
+      <span class="star ${s.regular ? "on" : ""}" data-i="${i}" title="Mark as a regular spot">★</span>
+      <div class="meta">
+        <div class="nm">${escapeHtml(s.name)}${s.type ? `<span class="badge">${escapeHtml(s.type)}</span>` : ""}${s.regular ? `<span class="badge" style="background:#dfe6d2;color:#4d5a3a">regular</span>` : ""}</div>
+        ${s.note ? `<div class="nt">${escapeHtml(s.note)}</div>` : ""}
+      </div>
+      <button class="del" data-del="${i}" title="Remove">✕</button>
+    </div>`).join("");
+}
+function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+document.getElementById("addSpot").addEventListener("click", () => {
+  const name = document.getElementById("spotName").value.trim();
+  if (!name) return;
+  spots.unshift({
+    name,
+    type: document.getElementById("spotType").value,
+    note: document.getElementById("spotNote").value.trim(),
+    regular: false
+  });
+  saveSpots(); renderSpots();
+  document.getElementById("spotName").value = "";
+  document.getElementById("spotType").value = "";
+  document.getElementById("spotNote").value = "";
+  document.getElementById("spotName").focus();
+});
+
+spotsList.addEventListener("click", e => {
+  const star = e.target.closest(".star");
+  const del = e.target.closest(".del");
+  if (star) { const i = +star.dataset.i; spots[i].regular = !spots[i].regular; saveSpots(); renderSpots(); }
+  if (del)  { spots.splice(+del.dataset.del, 1); saveSpots(); renderSpots(); }
+});
+renderSpots();
+
+/* ───────────────────────── Toolkit ───────────────────────── */
+const STARTERS = [
+  "“I keep meaning to ask — are you a regular here? I'm trying to become one.”",
+  "“That looks good — what should I order next time?”",
+  "“Mind if I sit here? It's the best seat in the place.”",
+  "“I'm new to the area. What else is good around here?”",
+  "“Is this seat taken? I promise I'm low-maintenance company.”",
+  "“You've got great taste in books — read anything you'd push on a stranger?”",
+  "“How long have you been coming here? It has a good feel.”",
+  "“I'll be honest, I came here specifically to talk to a human today.”",
+  "“What's the story with this place? It seems like everyone knows each other.”",
+  "“Do they ever do anything fun here — events, a quiz night, anything?”"
+];
+const CHALLENGES = [
+  "Go to the same place twice this week. Familiarity is the whole game.",
+  "Learn one staff member's name — and use it next time.",
+  "Sit in instead of taking it to go. Stay 20 extra minutes.",
+  "Say yes to the next event flyer you see on a community board.",
+  "Leave your headphones in your bag for one whole visit.",
+  "Ask one regular a single open question — then just listen.",
+  "Bring a friend once, then return solo so the place becomes yours.",
+  "Compliment something genuine and specific to a stranger.",
+  "Arrive 10 minutes early to a class or club and chat before it starts.",
+  "Pick one third place and commit to it for a month before judging it."
+];
+function pick(arr, lastId) {
+  let i; do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === lastId);
+  return i;
+}
+let lastS = -1, lastC = -1;
+document.getElementById("starterBtn").addEventListener("click", () => {
+  lastS = pick(STARTERS, lastS);
+  document.getElementById("starterOut").textContent = STARTERS[lastS];
+});
+document.getElementById("challengeBtn").addEventListener("click", () => {
+  lastC = pick(CHALLENGES, lastC);
+  document.getElementById("challengeOut").textContent = CHALLENGES[lastC];
+});
+</script>
+</body>
+</html>
